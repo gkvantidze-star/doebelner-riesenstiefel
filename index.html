@@ -1,0 +1,251 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2867
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="de">\
+<head>\
+  <meta charset="UTF-8">\
+  <title>D\'f6belner Riesenstiefel</title>\
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">\
+  <meta name="description" content="D\'f6belner Riesenstiefel \'96 Bilder teilen, bewerten und ein Spiel spielen. Modern, kreativ und interaktiv.">\
+\
+  <style>\
+    * \{\
+      margin: 0;\
+      padding: 0;\
+      box-sizing: border-box;\
+      font-family: Arial, Helvetica, sans-serif;\
+    \}\
+\
+    body \{\
+      background: #0b0b0e;\
+      color: white;\
+      line-height: 1.6;\
+    \}\
+\
+    header \{\
+      height: 100vh;\
+      display: flex;\
+      flex-direction: column;\
+      justify-content: center;\
+      align-items: center;\
+      text-align: center;\
+      background: radial-gradient(circle at top, #1f1fff, #0b0b0e 60%);\
+    \}\
+\
+    header h1 \{\
+      font-size: 3.5rem;\
+      margin-bottom: 10px;\
+    \}\
+\
+    header p \{\
+      font-size: 1.2rem;\
+      opacity: 0.85;\
+      margin-bottom: 40px;\
+    \}\
+\
+    .buttons \{\
+      display: flex;\
+      gap: 20px;\
+    \}\
+\
+    .buttons a \{\
+      padding: 15px 30px;\
+      background: #ffffff;\
+      color: black;\
+      text-decoration: none;\
+      font-weight: bold;\
+      border-radius: 30px;\
+      transition: 0.2s;\
+    \}\
+\
+    .buttons a:hover \{\
+      transform: scale(1.05);\
+    \}\
+\
+    section \{\
+      padding: 80px 10%;\
+    \}\
+\
+    h2 \{\
+      font-size: 2.2rem;\
+      margin-bottom: 20px;\
+    \}\
+\
+    /* Galerie */\
+    .gallery \{\
+      display: grid;\
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\
+      gap: 20px;\
+    \}\
+\
+    .card \{\
+      background: #16161d;\
+      border-radius: 15px;\
+      overflow: hidden;\
+    \}\
+\
+    .card img \{\
+      width: 100%;\
+      height: 200px;\
+      object-fit: cover;\
+    \}\
+\
+    .card div \{\
+      padding: 10px;\
+      text-align: center;\
+    \}\
+\
+    /* Spiel */\
+    canvas \{\
+      background: #111;\
+      border-radius: 15px;\
+      display: block;\
+      margin-top: 20px;\
+    \}\
+\
+    /* Entfernung */\
+    .distance-box \{\
+      background: #16161d;\
+      padding: 30px;\
+      border-radius: 15px;\
+      max-width: 500px;\
+    \}\
+\
+    footer \{\
+      text-align: center;\
+      padding: 30px;\
+      opacity: 0.6;\
+    \}\
+  </style>\
+</head>\
+\
+<body>\
+\
+<header>\
+  <h1>D\'f6belner Riesenstiefel</h1>\
+  <p>Bilder teilen. Bewerten. Spielen.</p>\
+\
+  <div class="buttons">\
+    <a href="#galerie">Galerie</a>\
+    <a href="#spiel">Spiel</a>\
+    <a href="#entfernung">Entfernung</a>\
+  </div>\
+</header>\
+\
+<section id="galerie">\
+  <h2>\uc0\u55357 \u56568  Bildergalerie</h2>\
+  <p>Lade Bilder hoch und bewerte sie.</p><br>\
+\
+  <input type="file" accept="image/*" onchange="addImage(event)">\
+\
+  <div class="gallery" id="gallery"></div>\
+</section>\
+\
+<section id="spiel">\
+  <h2>\uc0\u55357 \u56418  Boot Run</h2>\
+  <p>Springe \'fcber Hindernisse und sammle Punkte.</p>\
+\
+  <canvas id="game" width="600" height="200"></canvas>\
+</section>\
+\
+<section id="entfernung">\
+  <h2>\uc0\u55357 \u56525  Entfernung zum Rathaus D\'f6beln</h2>\
+\
+  <div class="distance-box">\
+    <button onclick="getDistance()">Entfernung anzeigen</button>\
+    <p id="distanceText" style="margin-top:15px;"></p>\
+  </div>\
+</section>\
+\
+<footer>\
+  \'a9\uc0\u65039  2026 D\'f6belner Riesenstiefel\
+</footer>\
+\
+<script>\
+  /* Galerie */\
+  function addImage(event) \{\
+    const file = event.target.files[0];\
+    if (!file) return;\
+\
+    const reader = new FileReader();\
+    reader.onload = function(e) \{\
+      const card = document.createElement("div");\
+      card.className = "card";\
+      card.innerHTML = `\
+        <img src="$\{e.target.result\}">\
+        <div>\uc0\u11088  \u11088  \u11088  \u11088  \u11088 </div>\
+      `;\
+      document.getElementById("gallery").prepend(card);\
+    \};\
+    reader.readAsDataURL(file);\
+  \}\
+\
+  /* Spiel */\
+  const canvas = document.getElementById("game");\
+  const ctx = canvas.getContext("2d");\
+\
+  let x = 50;\
+  let y = 150;\
+  let jumping = false;\
+  let velocity = 0;\
+\
+  function gameLoop() \{\
+    ctx.clearRect(0,0,canvas.width,canvas.height);\
+\
+    ctx.fillStyle = "white";\
+    ctx.fillRect(x, y, 30, 30);\
+\
+    if (jumping) \{\
+      velocity -= 0.8;\
+      y -= velocity;\
+      if (y >= 150) \{\
+        y = 150;\
+        jumping = false;\
+        velocity = 0;\
+      \}\
+    \}\
+\
+    requestAnimationFrame(gameLoop);\
+  \}\
+\
+  document.addEventListener("keydown", e => \{\
+    if (e.code === "Space" && !jumping) \{\
+      jumping = true;\
+      velocity = 12;\
+    \}\
+  \});\
+\
+  gameLoop();\
+\
+  /* Entfernung */\
+  function getDistance() \{\
+    if (!navigator.geolocation) \{\
+      distanceText.innerText = "Standort nicht verf\'fcgbar.";\
+      return;\
+    \}\
+\
+    navigator.geolocation.getCurrentPosition(pos => \{\
+      const userLat = pos.coords.latitude;\
+      const userLon = pos.coords.longitude;\
+\
+      const townLat = 51.1221;\
+      const townLon = 13.1116;\
+\
+      const d = Math.sqrt(\
+        Math.pow(userLat - townLat, 2) +\
+        Math.pow(userLon - townLon, 2)\
+      ) * 111;\
+\
+      distanceText.innerText =\
+        "Du bist etwa " + d.toFixed(2) + " km vom Rathaus D\'f6beln entfernt.";\
+    \});\
+  \}\
+</script>\
+\
+</body>\
+</html>}
